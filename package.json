@@ -1,0 +1,22 @@
+{
+  "name": "dispatch",
+  "version": "0.1.0",
+  "description": "dispatch: a control plane for parallel coding agents",
+  "module": "src/index.ts",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "dispatch": "src/index.ts"
+  },
+  "scripts": {
+    "dev": "bun run src/index.ts",
+    "test": "bun test",
+    "check": "bunx tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}
