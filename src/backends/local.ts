@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
 import { basename, join } from "node:path";
 
-import type { CommandTemplate } from "../types.ts";
+import type { LaunchSpec } from "../types.ts";
 
 export interface LaunchResult {
   pid: number;
@@ -16,11 +16,10 @@ export class LocalBackend {
   async launch(params: {
     logsDir: string;
     cwd: string;
-    template: CommandTemplate;
-    prompt: string;
+    launchSpec: LaunchSpec;
   }): Promise<LaunchResult> {
-    const args = params.template.args.map((arg) => arg.replaceAll("{prompt}", params.prompt));
-    const command = params.template.command;
+    const command = params.launchSpec.command;
+    const args = params.launchSpec.args;
     const logPath = join(params.logsDir, `${Date.now()}-${basename(params.cwd)}-${randomUUID().slice(0, 6)}.log`);
     const fd = openSync(logPath, "a");
 

@@ -40,6 +40,7 @@ export class DispatchDatabase {
         pid integer,
         log_path text not null,
         transport_kind text not null,
+        adapter_session_ref text,
         created_at text not null,
         updated_at text not null,
         last_activity_at text not null,
@@ -58,6 +59,10 @@ export class DispatchDatabase {
         created_at text not null
       );
     `);
+
+    try {
+      this.db.exec(`alter table sessions add column adapter_session_ref text;`);
+    } catch {}
   }
 
   close() {
@@ -97,12 +102,12 @@ export class DispatchDatabase {
       .query(`
         insert into sessions (
           id, agent, host_id, cwd, project_key, status, prompt, command, args_json,
-          pid, log_path, transport_kind, created_at, updated_at, last_activity_at,
+          pid, log_path, transport_kind, adapter_session_ref, created_at, updated_at, last_activity_at,
           exit_code, error
         ) values (
           ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9,
-          ?10, ?11, ?12, ?13, ?14, ?15,
-          ?16, ?17
+          ?10, ?11, ?12, ?13, ?14, ?15, ?16,
+          ?17, ?18
         )
       `)
       .run(
@@ -118,6 +123,7 @@ export class DispatchDatabase {
         session.pid,
         session.logPath,
         session.transportKind,
+        session.adapterSessionRef,
         session.createdAt,
         session.updatedAt,
         session.lastActivityAt,
@@ -141,11 +147,12 @@ export class DispatchDatabase {
           pid = ?10,
           log_path = ?11,
           transport_kind = ?12,
-          created_at = ?13,
-          updated_at = ?14,
-          last_activity_at = ?15,
-          exit_code = ?16,
-          error = ?17
+          adapter_session_ref = ?13,
+          created_at = ?14,
+          updated_at = ?15,
+          last_activity_at = ?16,
+          exit_code = ?17,
+          error = ?18
         where id = ?1
       `)
       .run(
@@ -161,6 +168,7 @@ export class DispatchDatabase {
         session.pid,
         session.logPath,
         session.transportKind,
+        session.adapterSessionRef,
         session.createdAt,
         session.updatedAt,
         session.lastActivityAt,
@@ -218,6 +226,7 @@ export class DispatchDatabase {
       pid: row.pid === null ? null : Number(row.pid),
       logPath: String(row.log_path),
       transportKind: row.transport_kind as SessionRecord["transportKind"],
+      adapterSessionRef: row.adapter_session_ref === null ? null : String(row.adapter_session_ref),
       createdAt: String(row.created_at),
       updatedAt: String(row.updated_at),
       lastActivityAt: String(row.last_activity_at),

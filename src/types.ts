@@ -22,6 +22,7 @@ export interface SessionRecord {
   pid: number | null;
   logPath: string;
   transportKind: HostKind;
+  adapterSessionRef: string | null;
   createdAt: string;
   updatedAt: string;
   lastActivityAt: string;
@@ -37,7 +38,7 @@ export interface SessionEventRecord {
   createdAt: string;
 }
 
-export interface CommandTemplate {
+export interface LaunchSpec {
   command: string;
   args: string[];
 }
@@ -47,5 +48,5 @@ export interface RunCommandInput {
   hostId: string;
   cwd: string;
   prompt: string;
-  commandTemplate: CommandTemplate;
+  launchSpec: LaunchSpec;
 }

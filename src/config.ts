@@ -6,14 +6,15 @@ export interface DispatchPaths {
   home: string;
   dbPath: string;
   logsDir: string;
+  socketPath: string;
 }
 
 export function getDispatchHome(): string {
   return process.env.DISPATCH_HOME ?? join(homedir(), ".dispatch");
 }
 
-export function ensurePaths(): DispatchPaths {
-  const home = getDispatchHome();
+export function ensurePaths(overrideHome?: string): DispatchPaths {
+  const home = overrideHome ?? getDispatchHome();
   const logsDir = join(home, "logs");
 
   mkdirSync(home, { recursive: true });
@@ -23,5 +24,6 @@ export function ensurePaths(): DispatchPaths {
     home,
     dbPath: join(home, "dispatch.sqlite"),
     logsDir,
+    socketPath: join(home, "dispatch.sock"),
   };
 }

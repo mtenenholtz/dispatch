@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import { getOrCreateProjectKey } from "../src/projects.ts";
 import { DispatchDatabase } from "../src/db.ts";
 import { LocalBackend } from "../src/backends/local.ts";
+import { SshBackend } from "../src/backends/ssh.ts";
 import { registerDefaultHosts, createSessionService } from "../src/sessions.ts";
 
 function createHome() {
@@ -29,7 +30,7 @@ describe("session lifecycle", () => {
     home = createHome();
     db = new DispatchDatabase(home);
     registerDefaultHosts(db);
-    sessions = createSessionService(db, new LocalBackend());
+    sessions = createSessionService(db, new LocalBackend(), new SshBackend());
   });
 
   test("runCommand creates a running local session with a log file", async () => {
@@ -40,9 +41,9 @@ describe("session lifecycle", () => {
       hostId: "local",
       cwd,
       prompt: "echo hello-dispatch && sleep 1",
-      commandTemplate: {
+      launchSpec: {
         command: "bash",
-        args: ["-lc", "{prompt}"],
+        args: ["-lc", "echo hello-dispatch && sleep 1"],
       },
     });
 
@@ -60,9 +61,9 @@ describe("session lifecycle", () => {
       hostId: "local",
       cwd,
       prompt: "echo done",
-      commandTemplate: {
+      launchSpec: {
         command: "bash",
-        args: ["-lc", "{prompt}"],
+        args: ["-lc", "echo done"],
       },
     });
 
@@ -97,9 +98,9 @@ describe("session lifecycle", () => {
       hostId: "local",
       cwd,
       prompt: "sleep 30",
-      commandTemplate: {
+      launchSpec: {
         command: "bash",
-        args: ["-lc", "{prompt}"],
+        args: ["-lc", "sleep 30"],
       },
     });
 
